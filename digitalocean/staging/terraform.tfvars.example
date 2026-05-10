@@ -1,0 +1,10 @@
+# Copy to terraform.tfvars (gitignored), fill values, then `terraform plan`.
+# Or pass via env: TF_VAR_do_token=xxx terraform plan
+
+do_token         = "dop_v1_REPLACE_WITH_YOUR_TOKEN"
+ssh_pub_key_path = "~/.ssh/id_ed25519.pub"
+
+# Optional overrides:
+# region         = "fra1"          # default Frankfurt
+# droplet_size   = "s-1vcpu-2gb"   # default $12/mo
+# enable_backups = true

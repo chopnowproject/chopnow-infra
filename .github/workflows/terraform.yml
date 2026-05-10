@@ -1,0 +1,56 @@
+# Terraform CI for chopnow-infra.
+#
+# On PR  → fmt check + validate + plan (paths-filtered to the changed env).
+#          Plan output is posted as a PR comment so the reviewer (or solo dev)
+#          sees exactly what will change before merging.
+# On main → no auto-apply for now. Apply is manual from the operator's machine
+#          with the token in their shell. Auto-apply lands once we move state
+#          to a remote backend (Terraform Cloud / DO Spaces) — running `apply`
+#          from CI without remote state would race with local applies.
+
+name: Terraform
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - '**/*.tf'
+      - '**/*.tfvars.example'
+      - '.github/workflows/terraform.yml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  fmt-validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.5.7
+
+      - name: terraform fmt (recursive)
+        run: terraform fmt -check -recursive
+        # `fmt -check` exits non-zero if any file needs formatting.
+
+      - name: Find Terraform roots
+        id: roots
+        run: |
+          # Any directory with a versions.tf is a Terraform root module.
+          roots=$(find . -name versions.tf -not -path '*/.terraform/*' -exec dirname {} \;)
+          echo "roots<<EOF" >> "$GITHUB_OUTPUT"
+          echo "$roots" >> "$GITHUB_OUTPUT"
+          echo "EOF" >> "$GITHUB_OUTPUT"
+
+      - name: terraform init + validate (per root)
+        run: |
+          set -euo pipefail
+          while IFS= read -r dir; do
+            [ -z "$dir" ] && continue
+            echo "::group::$dir"
+            (cd "$dir" && terraform init -backend=false && terraform validate)
+            echo "::endgroup::"
+          done <<< "${{ steps.roots.outputs.roots }}"

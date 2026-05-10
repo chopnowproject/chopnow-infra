@@ -1,0 +1,36 @@
+# Terraform internals
+**/.terraform/*
+*.tfplan
+*.tfplan.json
+
+# State (contains secrets — never committed; back up out-of-band).
+# Long-term we'll move this to a remote backend (Terraform Cloud free tier
+# or DO Spaces) so multiple machines can apply against the same env without
+# stepping on each other.
+*.tfstate
+*.tfstate.*
+crash.log
+crash.*.log
+
+# Variables — anything ending in .tfvars is suspect (often contains secrets).
+# `*.tfvars.example` is allowed (template, no real values).
+*.tfvars
+!*.tfvars.example
+
+# Local override files
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# Secrets we keep handy locally but never commit
+.env
+.env.*
+!.env.example
+secrets/
+
+# OS / editor cruft
+.DS_Store
+*.swp
+.idea/
+.vscode/
