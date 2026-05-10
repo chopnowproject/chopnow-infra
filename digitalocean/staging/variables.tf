@@ -36,3 +36,21 @@ variable "enable_backups" {
   type        = bool
   default     = true
 }
+
+variable "deploy_ssh_pubkey" {
+  description = <<-EOT
+    Public SSH key authorized on the droplet for the `deploy` user (the CI's
+    identity). Embedded in cloud-init so a fresh droplet self-bootstraps.
+    Empty = no user_data — current default for the already-bootstrapped droplet.
+
+    For a brand-new provision:
+      ssh-keygen -t ed25519 -f ./chopnow_staging_deploy -N ""
+      export TF_VAR_deploy_ssh_pubkey="$(cat ./chopnow_staging_deploy.pub)"
+      terraform apply
+      gh secret set STAGING_SSH_KEY --env staging < ./chopnow_staging_deploy
+      shred -u chopnow_staging_deploy chopnow_staging_deploy.pub
+  EOT
+  type        = string
+  default     = ""
+  sensitive   = false # public key — safe to log
+}
