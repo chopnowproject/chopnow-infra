@@ -4,10 +4,9 @@ variable "do_token" {
   sensitive   = true
 }
 
-variable "ssh_pub_key_path" {
-  description = "Local path to the SSH public key authorized on the droplet. Defaults to ed25519 in the user's home."
+variable "ssh_key_name" {
+  description = "Name of an SSH key already uploaded to your DigitalOcean account (Settings → Security → SSH keys). Look up via the DO console or `curl /v2/account/keys`."
   type        = string
-  default     = "~/.ssh/id_ed25519.pub"
 }
 
 variable "region" {

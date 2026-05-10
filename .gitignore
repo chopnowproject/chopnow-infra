@@ -2,6 +2,9 @@
 **/.terraform/*
 *.tfplan
 *.tfplan.json
+# Saved plans (binary, contain variable values including secrets)
+**/tfplan
+**/tfplan.binary
 
 # State (contains secrets — never committed; back up out-of-band).
 # Long-term we'll move this to a remote backend (Terraform Cloud free tier

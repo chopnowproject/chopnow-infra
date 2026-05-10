@@ -6,7 +6,7 @@ over to Hetzner production and run `terraform destroy` here.
 ## What this provisions
 
 - Droplet: **`chopnow-staging`** — `s-1vcpu-2gb` (1 vCPU, 2 GB RAM, 50 GB SSD), Frankfurt (`fra1`), Ubuntu 24.04 LTS, **with backups**.
-- SSH key: `chopnow-staging-operator` — populated from the operator's local pub key (`~/.ssh/id_ed25519.pub` by default).
+- SSH key: referenced by name from the operator's DO account (`var.ssh_key_name`). The key must already exist at `Settings → Security → SSH keys` — Terraform looks it up rather than re-importing because DO dedupes by public-key content and re-importing under a new name fails with HTTP 422.
 - Cloud firewall: **22 / 80 / 443 / ICMP** inbound from anywhere, all outbound. SSH is open but key-only.
 - DigitalOcean project: **`ChopNow`** (groups all DO resources for billing visibility).
 

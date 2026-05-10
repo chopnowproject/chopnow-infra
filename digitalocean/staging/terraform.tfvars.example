@@ -1,8 +1,10 @@
 # Copy to terraform.tfvars (gitignored), fill values, then `terraform plan`.
-# Or pass via env: TF_VAR_do_token=xxx terraform plan
+# Or pass via env: TF_VAR_do_token=xxx TF_VAR_ssh_key_name=xxx terraform plan
 
-do_token         = "dop_v1_REPLACE_WITH_YOUR_TOKEN"
-ssh_pub_key_path = "~/.ssh/id_ed25519.pub"
+do_token     = "dop_v1_REPLACE_WITH_YOUR_TOKEN"
+# Name of an SSH key already uploaded to your DO account.
+# Find with: curl -H "Authorization: Bearer $TOKEN" https://api.digitalocean.com/v2/account/keys
+ssh_key_name = "REPLACE_WITH_YOUR_DO_KEY_NAME"
 
 # Optional overrides:
 # region         = "fra1"          # default Frankfurt
