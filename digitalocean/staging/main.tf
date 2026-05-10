@@ -34,6 +34,31 @@ resource "digitalocean_droplet" "staging" {
   monitoring = true
   ssh_keys   = [data.digitalocean_ssh_key.operator.fingerprint]
   tags       = ["chopnow", "staging", "managed-by-terraform"]
+
+  # cloud-init payload. Empty when var.deploy_ssh_pubkey is unset (the
+  # already-bootstrapped droplet keeps null user_data and Terraform ignores
+  # changes — see lifecycle below). When provisioning a fresh droplet, set
+  # the variable and the bootstrap script runs at first boot.
+  user_data = var.deploy_ssh_pubkey == "" ? null : <<-EOT
+    #!/usr/bin/env bash
+    set -euo pipefail
+    export DEPLOY_PUBKEY=${jsonencode(var.deploy_ssh_pubkey)}
+    ${file("${path.module}/bootstrap.sh")}
+  EOT
+
+  lifecycle {
+    # user_data only takes effect at droplet creation; changing it on an
+    # existing droplet would force a destroy+recreate (and lose the running
+    # state). Ignoring changes lets us evolve the script in source without
+    # nuking staging.
+    #
+    # backups: known DO Terraform provider quirk — after droplet creation,
+    # `terraform plan` re-reads the droplet API and gets `backups = false`
+    # even when the API's `features: [...]` array includes "backups". The
+    # net effect is a phantom drift on every plan. Ignore it; verify backup
+    # state via the DO console or `curl /v2/droplets/<id> | jq .features`.
+    ignore_changes = [user_data, backups]
+  }
 }
 
 # Cloud firewall: allow SSH + HTTP + HTTPS inbound, all outbound. Locking SSH
